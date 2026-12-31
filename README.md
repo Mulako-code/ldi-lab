@@ -1,5 +1,7 @@
 # ldi-lab: a fixed-income spine and a pension LDI collateral-stress simulator
 
+https://github.com/Mulako-code/ldi-lab
+
 **[Try the live app](https://ldi-lab-d9lng2rdftbtkum3ck9xfn.streamlit.app/)** | Bank of England gilt data, September 2022 replay | 43 tests
 
 ## The question
