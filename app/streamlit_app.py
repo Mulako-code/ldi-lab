@@ -24,7 +24,7 @@ from ldilab.theme import CORAL, GRID, MUTED, SIZE_WIDE, apply_theme
 from ldilab.ldi import (LDIParams, Scheme, build_liabilities, initial_state, min_buffer_bp, simulate_ldi,
                         survived)
 
-GITHUB_URL = ""          # paste your repository link here, e.g. "https://github.com/<you>/ldi-lab"
+GITHUB_URL = "https://github.com/Mulako-code/ldi-lab"          # paste your repository link here, e.g. "https://github.com/<you>/ldi-lab"
 RAW, OUT = ROOT / "data" / "raw", ROOT / "outputs"
 RES = json.loads((OUT / "results.json").read_text())
 
