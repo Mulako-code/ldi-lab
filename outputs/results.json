@@ -1,0 +1,237 @@
+{
+  "base_params": {
+    "funding_ratio0": 1.0,
+    "hedge_ratio": 1.0,
+    "lev_target": 4.0,
+    "lev_trigger": 6.666666666666667,
+    "lev_release": 2.6666666666666665,
+    "buffer_bp": 50.0,
+    "growth_haircut": 0.02,
+    "growth_settle_days": 5,
+    "impact_bp_per_bn": 0.0,
+    "impact_decay": 0.8,
+    "haircut_vol_ref": null,
+    "haircut_max_mult": 2.0,
+    "haircut_vol_lambda": 0.8
+  },
+  "base_date": "2022-08-31",
+  "n_replay_days": 42,
+  "scheme": {
+    "liabilities_gbp_m": 1000.0000000000002,
+    "dv01_gbp_m_per_bp": 1.4947254283070563,
+    "hedge_mv_gbp_m": 959.0073336116263,
+    "fund_nav_gbp_m": 239.75183340290658
+  },
+  "yield_moves_bp": {
+    "n30_peak": 183.28258696866862,
+    "r20_peak": 226.16464877109797,
+    "n30_28sep_fall": -112.8338894714493
+  },
+  "replay": {
+    "50": {
+      "survived": false,
+      "total_calls_gbp_m": 252.04699532202264,
+      "forced_gilt_sales_gbp_m": 446.4967061606619,
+      "min_hedge_remaining": 0.37159760030689104,
+      "min_funding_ratio": 0.8881672621798955,
+      "max_funding_ratio": 1.0029075476946894
+    },
+    "100": {
+      "survived": true,
+      "total_calls_gbp_m": 186.36044795551837,
+      "forced_gilt_sales_gbp_m": 0.0,
+      "min_hedge_remaining": 1.0,
+      "min_funding_ratio": 0.9980292537601257,
+      "max_funding_ratio": 1.000063793034047
+    },
+    "150": {
+      "survived": true,
+      "total_calls_gbp_m": 310.124629170306,
+      "forced_gilt_sales_gbp_m": 0.0,
+      "min_hedge_remaining": 1.0,
+      "min_funding_ratio": 0.9990419261073612,
+      "max_funding_ratio": 1.0001839361439193
+    }
+  },
+  "min_buffer_grid_bp": {
+    "lev2x": {
+      "settle0d": 0.0,
+      "settle2d": 0.0,
+      "settle5d": 0.0,
+      "settle10d": 0.0
+    },
+    "lev3x": {
+      "settle0d": 0.0,
+      "settle2d": 47.95656340741879,
+      "settle5d": 47.95656340741879,
+      "settle10d": 47.95656340741879
+    },
+    "lev4x": {
+      "settle0d": 0.0,
+      "settle2d": 77.40768664412353,
+      "settle5d": 77.40768664412353,
+      "settle10d": 82.36971783925966
+    },
+    "lev5x": {
+      "settle0d": 0.0,
+      "settle2d": 100.22493140208499,
+      "settle5d": 100.22493140208499,
+      "settle10d": 100.22493140208499
+    },
+    "lev6x": {
+      "settle0d": 0.0,
+      "settle2d": 106.93097712469157,
+      "settle5d": 106.93097712469157,
+      "settle10d": 112.41461697723986
+    }
+  },
+  "pca_nominal_explained_var": [
+    0.9217029700596078,
+    0.065124379563269,
+    0.009576051597245156
+  ],
+  "history": {
+    "days_calm": 1517,
+    "days_full": 2272,
+    "daily_vol_30y_bp_calm": 4.3572581842330065,
+    "daily_vol_30y_bp_full": 6.010014558907717
+  },
+  "monte_carlo": {
+    "n_paths": 10000,
+    "horizon_days": 10,
+    "block": 5,
+    "buffers_bp": [
+      0,
+      25,
+      50,
+      75,
+      100,
+      150,
+      200,
+      300
+    ],
+    "p_forced_calm": [
+      0.0003,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "p_forced_full": [
+      0.009,
+      0.0044,
+      0.0012,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hedge_table_calm": [
+      {
+        "hedge_ratio": 0.0,
+        "FR_10d_VaR99_pp": 4.823392454286068,
+        "FR_10d_ES99_pp": 6.7971778910063545,
+        "P_any_call_pct": 0.0,
+        "P_forced_sale_pct": 0.0
+      },
+      {
+        "hedge_ratio": 0.5,
+        "FR_10d_VaR99_pp": 2.415111950268378,
+        "FR_10d_ES99_pp": 3.39964350422785,
+        "P_any_call_pct": 0.03,
+        "P_forced_sale_pct": 0.0
+      },
+      {
+        "hedge_ratio": 1.0,
+        "FR_10d_VaR99_pp": 0.025147737707820195,
+        "FR_10d_ES99_pp": 0.029913865274387996,
+        "P_any_call_pct": 0.03,
+        "P_forced_sale_pct": 0.0
+      }
+    ],
+    "hedge_table_full": [
+      {
+        "hedge_ratio": 0.0,
+        "FR_10d_VaR99_pp": 7.243971874893685,
+        "FR_10d_ES99_pp": 11.708125098852024,
+        "P_any_call_pct": 0.0,
+        "P_forced_sale_pct": 0.0
+      },
+      {
+        "hedge_ratio": 0.5,
+        "FR_10d_VaR99_pp": 3.624731909811363,
+        "FR_10d_ES99_pp": 5.86367684988633,
+        "P_any_call_pct": 0.8999999999999999,
+        "P_forced_sale_pct": 0.12
+      },
+      {
+        "hedge_ratio": 1.0,
+        "FR_10d_VaR99_pp": 0.05066878313896295,
+        "FR_10d_ES99_pp": 0.4297852668342328,
+        "P_any_call_pct": 0.8999999999999999,
+        "P_forced_sale_pct": 0.12
+      }
+    ]
+  },
+  "haircut_stepup": {
+    "vol_ref_daily_pct": 0.6739526307396381,
+    "max_multiplier": 2.0,
+    "worst_hedge_day_pct": -8.667853215093446,
+    "replay_lev4_buffer100": {
+      "fixed": {
+        "total_cash_called_gbp_m": 186.36044795551837,
+        "first_call": "2022-09-23",
+        "forced_gilt_sales_gbp_m": 0.0,
+        "peak_cushion_pct": 15.0
+      },
+      "step-up": {
+        "total_cash_called_gbp_m": 551.9681248361118,
+        "first_call": "2022-09-01",
+        "forced_gilt_sales_gbp_m": 0.0,
+        "peak_cushion_pct": 30.0
+      }
+    },
+    "min_buffer_replay_bp": {
+      "lev3x": {
+        "fixed_bp": 47.95656340741879,
+        "stepup_bp": 39.96380283951565
+      },
+      "lev4x": {
+        "fixed_bp": 77.40768664412353,
+        "stepup_bp": 34.73421836595286
+      },
+      "lev5x": {
+        "fixed_bp": 100.22493140208499,
+        "stepup_bp": 152.44739565896086
+      },
+      "lev6x": {
+        "fixed_bp": 106.93097712469157,
+        "stepup_bp": 154.63864384186166
+      }
+    },
+    "mc_p_forced_fixed": [
+      0.009,
+      0.0044,
+      0.0012,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mc_p_forced_stepup": [
+      0.1795,
+      0.0767,
+      0.0314,
+      0.012,
+      0.006,
+      0.0001,
+      0.0,
+      0.0
+    ]
+  }
+}
