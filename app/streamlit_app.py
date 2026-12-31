@@ -129,4 +129,4 @@ with tab_method:
                 "redistributed here.")
     if GITHUB_URL:
         st.markdown(f"Code, tests and notebook: [{GITHUB_URL}]({GITHUB_URL})")
-    st.caption("Built by Mulako Mufalo, MSc Finance, Lancaster University.")
+    st.caption("By Mulako Mufalo, MSc Investment Management and Financial Analysis, Lancaster University.")
