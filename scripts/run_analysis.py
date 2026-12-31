@@ -107,15 +107,22 @@ res["replay"] = {str(b): {"survived": bool(survived(r)[0]), "total_calls_gbp_m":
                           "max_funding_ratio": float(r["FR"].max())} for b, r in scen.items()}
 cols = {50: ORANGE, 100: AQUA, 150: BLUE}
 fig, axes = plt.subplots(1, 3, figsize=SIZE_WIDE)
-for b, r in scen.items():
+for b in (150, 100, 50):                      # draw 150bp first so the 100bp line stays visible on top of it
+    r = scen[b]
+    thin = b == 100
     axes[0].plot(dates, r["C"][:, 0] / 1e6, color=cols[b], lw=2)
     axes[1].plot(dates, r["s"][:, 0] * 100, color=cols[b], lw=2)
-    axes[2].plot(dates, r["FR"][:, 0] * 100, color=cols[b], lw=2, label=f"{b}bp buffer")
-    axes[0].text(dates[-1], r["C"][-1, 0] / 1e6, f" {b}bp", color=cols[b], va="center", fontweight="bold", fontsize=9)
+    lab = f"{b}bp buffer" + (" (same as 150bp)" if thin else "")
+    axes[2].plot(dates, r["FR"][:, 0] * 100, color=cols[b], lw=1.6 if thin else 3.2 if b == 150 else 2, label=lab)
+    axes[0].annotate(f"{b}bp", (dates[-1], r["C"][-1, 0] / 1e6), xytext=(6, 0), textcoords="offset points",
+                     color=cols[b], va="center", fontweight="bold", fontsize=9, annotation_clip=False,
+                     bbox=dict(facecolor=SURFACE, edgecolor="none", pad=1.5))   # surface box hides the gridline behind the label
 axes[0].set_title("Cash buffer left (GBP m)")
 axes[1].set_title("Hedge still in place (% of target)")
 axes[2].set_title("Funding ratio (%)")
-axes[2].legend(loc="lower left")
+fig.subplots_adjust(wspace=0.34)
+h, l = axes[2].get_legend_handles_labels()
+fig.legend(h[::-1], l[::-1], loc="lower center", ncol=3, frameon=False, fontsize=9, bbox_to_anchor=(0.5, -0.06))
 for ax in axes:
     ax.axvline(pd.Timestamp("2022-09-28"), color=MUTED, lw=1, ls="--")
     datefmt(ax)
