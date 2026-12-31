@@ -19,22 +19,16 @@ import numpy as np
 import pandas as pd
 
 from ldilab.data import load_joint
+from ldilab.theme import (AQUA, BLUE, INK, MUTED, ORANGE, SIZE_ONE, SIZE_WIDE, SURFACE, VIOLET, apply_theme,
+                          headline, title)
 from ldilab.ldi import LDIParams, Scheme, build_liabilities, initial_state, simulate_ldi
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW, OUT = ROOT / "data" / "raw", ROOT / "outputs"
 OUT.mkdir(exist_ok=True)
 
-# ---- chart style: identical to run_analysis.py so the figures read as one set ----
-BLUE, ORANGE, AQUA, VIOLET = "#257de0", "#f47230", "#00b894", "#6a4ce2"
-INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": GRID, "axes.labelcolor": MUTED,
-    "xtick.color": MUTED, "ytick.color": MUTED, "axes.titlecolor": INK, "axes.titleweight": "bold",
-    "axes.titlesize": 11, "axes.spines.top": False, "axes.spines.right": False,
-    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True,
-    "figure.facecolor": "white", "axes.facecolor": "white", "legend.frameon": False,
-})
+# ---- chart style: shared dark theme (see src/ldilab/theme.py) ----
+apply_theme()
 
 
 def save(fig, name):
@@ -57,7 +51,7 @@ row = {pd.Timestamp(d): i for i, d in enumerate(dates)}
 
 # ---------------------------------------------------------------- Fig 7: the curves before and after the shock
 snap = [("20 Sep", "2022-09-20", BLUE), ("27 Sep", "2022-09-27", ORANGE), ("28 Sep", "2022-09-28", AQUA)]
-fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+fig, axes = plt.subplots(1, 2, figsize=SIZE_WIDE)
 for ax, tenors, z, ttl in ((axes[0], nt, zn, "Nominal gilts (fixed payments)"),
                            (axes[1], rt, zr, "Index-linked gilts (inflation-linked payments)")):
     for lab, d, c in snap:
@@ -68,7 +62,7 @@ for ax, tenors, z, ttl in ((axes[0], nt, zn, "Nominal gilts (fixed payments)"),
     ax.set_xlabel("Maturity (years)")
     ax.set_xlim(tenors[0], tenors[-1] + 5)
 axes[0].set_ylabel("Spot rate (%)")
-fig.suptitle("The whole curve jumped about 120bp by 27 Sep; the BoE intervention then pulled back mostly the long end",
+headline(fig, "The whole curve jumped about 120bp by 27 Sep; the BoE intervention then pulled back mostly the long end",
              y=1.03, fontsize=11, fontweight="bold")
 save(fig, "fig7_curve_shock.png")
 
@@ -76,17 +70,17 @@ save(fig, "fig7_curve_shock.png")
 st = initial_state(sch, zn[0], zr[0], BASE)
 m = {k: float(v) / 1e6 for k, v in st.items() if k != "hedge"}
 repo = m["H0"] - m["nav0"]
-fig, ax = plt.subplots(figsize=(8.5, 4.6))
+fig, ax = plt.subplots(figsize=SIZE_ONE)
 bars = [("Scheme assets", [("Fund equity", m["nav0"], BLUE), ("Cash buffer", m["c0"], VIOLET),
                            ("Growth assets", m["g0"], AQUA)]),
         ("LDI fund (the hedge)", [("Equity", m["nav0"], BLUE), ("Repo debt", repo, ORANGE)]),
-        ("Liabilities", [("Pension promises", m["L0"], MUTED)])]
+        ("Liabilities", [("Pension\npromises", m["L0"], MUTED)])]
 for x, (name, parts) in enumerate(bars):
     bottom = 0.0
     for lab, v, c in parts:
-        ax.bar(x, v, 0.55, bottom=bottom, color=c, edgecolor="white", linewidth=2)
+        ax.bar(x, v, 0.55, bottom=bottom, color=c, edgecolor=SURFACE, linewidth=2)
         if v > 100:
-            ax.text(x, bottom + v / 2, f"{lab}\n{v:,.0f}", ha="center", va="center", color="white",
+            ax.text(x, bottom + v / 2, f"{lab}\n{v:,.0f}", ha="center", va="center", color=SURFACE,
                     fontweight="bold", fontsize=9)
         else:   # too thin for an inside label: write it beside the bar in the segment's colour
             ax.text(x + 0.3, bottom + v / 2, f"{lab}\n{v:,.0f}", ha="left", va="center", color=c,
@@ -97,21 +91,21 @@ ax.set_xticks(range(3), [b[0] for b in bars])
 ax.set_ylabel("GBP m")
 ax.set_ylim(0, 1150)
 ax.grid(axis="x", visible=False)
-ax.set_title(f"Day 0 at 4x leverage: GBP {m['nav0']:,.0f}m of equity controls a GBP {m['H0']:,.0f}m gilt hedge")
+title(ax, f"Day 0, 4x leverage: GBP {m['nav0']:,.0f}m of equity runs a GBP {m['H0']:,.0f}m hedge")
 save(fig, "fig8_balance_sheet.png")
 
 # ---------------------------------------------------------------- Fig 9: how each margin call is met
 # Waterfall in simulate_ldi: the call is paid from the cash buffer first; the rest is raised by selling
 # growth assets, but with a 5-day settlement that cash arrives too late; if leverage is still above the
 # trigger the fund force-sells gilts (X) back to target leverage.
-fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+fig, axes = plt.subplots(1, 2, figsize=SIZE_WIDE, sharey=True)
 lo, hi = pd.Timestamp("2022-09-19"), pd.Timestamp("2022-10-14")
 for ax, b in zip(axes, (50, 100)):
     r = simulate_ldi(sch, ZN, ZR, replace(BASE, buffer_bp=b))
     call, cash, grow, forced = (r[k][:, 0] / 1e6 for k in ("call", "paid_cash", "paid_growth", "forced"))
     late = np.maximum(call - cash - grow, 0.0)        # growth assets ordered, cash arrives after the settlement delay
-    ax.bar(dates, cash, 0.7, color=VIOLET, edgecolor="white", linewidth=0.8, label="Met from cash buffer")
-    ax.bar(dates, late, 0.7, bottom=cash, color=AQUA, edgecolor="white", linewidth=0.8,
+    ax.bar(dates, cash, 0.7, color=VIOLET, edgecolor=SURFACE, linewidth=0.8, label="Met from cash buffer")
+    ax.bar(dates, late, 0.7, bottom=cash, color=AQUA, edgecolor=SURFACE, linewidth=0.8,
            label="Growth assets sold (cash arrives 5 days later)")
     for i in np.flatnonzero(call > 0):
         ax.text(dates[i], call[i] + 6, f"{call[i]:,.0f}", ha="center", va="bottom", color=INK, fontsize=9, fontweight="bold")
@@ -127,7 +121,7 @@ for ax, b in zip(axes, (50, 100)):
 axes[0].set_ylim(0, 260)
 axes[0].set_ylabel("Cash called by lenders (GBP m per day)")
 axes[1].legend(loc="upper right")
-fig.suptitle("How each margin call is met: when the cash buffer is too small, the fund has to sell the hedge itself",
+headline(fig, "How each margin call is met: when the cash buffer is too small, the fund has to sell the hedge itself",
              y=1.03, fontsize=11, fontweight="bold")
 save(fig, "fig9_who_pays_the_calls.png")
 
@@ -136,13 +130,13 @@ L = sch.liab
 pv_nom = np.exp(-(zn[0] @ sch.Wn.T) * L.times) * L.nominal
 pv_real = np.exp(-(zr[0] @ sch.Wr.T) * L.times) * L.real
 real_share = pv_real.sum() / (pv_nom + pv_real).sum()
-fig, ax = plt.subplots(figsize=(8.5, 4))
-ax.bar(L.times, L.nominal / 1e6, 0.8, color=BLUE, edgecolor="white", linewidth=0.6, label="Fixed (nominal) payments")
-ax.bar(L.times, L.real / 1e6, 0.8, bottom=L.nominal / 1e6, color=ORANGE, edgecolor="white", linewidth=0.6,
+fig, ax = plt.subplots(figsize=SIZE_ONE)
+ax.bar(L.times, L.nominal / 1e6, 0.8, color=BLUE, edgecolor=SURFACE, linewidth=0.6, label="Fixed (nominal) payments")
+ax.bar(L.times, L.real / 1e6, 0.8, bottom=L.nominal / 1e6, color=ORANGE, edgecolor=SURFACE, linewidth=0.6,
        label="Inflation-linked payments (today's money)")
 ax.set_xlabel("Years from today")
 ax.set_ylabel("Pension payments (GBP m per year)")
-ax.set_title(f"What the scheme must pay: 50 years of payments, {real_share:.0%} of the value inflation-linked")
+title(ax, f"What the scheme must pay: 50 years of payments, {real_share:.0%} of the value inflation-linked")
 ax.annotate("Youngest cohort\nretires (year 15)", (15, 41), xytext=(22, 40), color=MUTED, fontsize=9,
             arrowprops=dict(arrowstyle="->", color=MUTED))
 ax.legend(loc="center right")

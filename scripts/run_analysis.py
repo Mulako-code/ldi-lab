@@ -19,21 +19,15 @@ from ldilab.ldi import (LDIParams, Scheme, build_liabilities, initial_state, mak
                         min_buffer_bp, simulate_ldi, survived)
 from ldilab.risk import var_es_historical
 from ldilab.simulation import pca
+from ldilab.theme import (AQUA, BLUE, GRID, INK, MUTED, ORANGE, SEQ, SIZE_ONE, SIZE_WIDE, SURFACE, VIOLET,
+                          apply_theme, headline, title)
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW, OUT = ROOT / "data" / "raw", ROOT / "outputs"
 OUT.mkdir(exist_ok=True)
 
-# ---- chart style (validated default palette, light surface) ----
-BLUE, ORANGE, AQUA, VIOLET = "#257de0", "#f47230", "#00b894", "#6a4ce2"
-INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": GRID, "axes.labelcolor": MUTED,
-    "xtick.color": MUTED, "ytick.color": MUTED, "axes.titlecolor": INK, "axes.titleweight": "bold",
-    "axes.titlesize": 11, "axes.spines.top": False, "axes.spines.right": False,
-    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True,
-    "figure.facecolor": "white", "axes.facecolor": "white", "legend.frameon": False,
-})
+# ---- chart style: shared dark theme (see src/ldilab/theme.py) ----
+apply_theme()
 
 
 def datefmt(ax):
@@ -70,7 +64,7 @@ res["yield_moves_bp"] = {
     "n30_peak": float(moves["30y nominal"].max()), "r20_peak": float(moves["20y real"].max()),
     "n30_28sep_fall": float((zn[list(dates).index(pd.Timestamp("2022-09-28")), i30]
                              - zn[list(dates).index(pd.Timestamp("2022-09-27")), i30]) * 1e4)}
-fig, ax = plt.subplots(figsize=(8, 4.2))
+fig, ax = plt.subplots(figsize=SIZE_ONE)
 ax.plot(moves.index, moves["30y nominal"], color=BLUE, lw=2)
 ax.plot(moves.index, moves["20y real"], color=ORANGE, lw=2)
 ax.axvline(pd.Timestamp("2022-09-28"), color=MUTED, lw=1, ls="--")
@@ -78,7 +72,7 @@ ax.text(pd.Timestamp("2022-09-28"), moves.values.max() * 1.02, " BoE interventio
 ax.text(moves.index[-1], moves["30y nominal"].iloc[-1] - 12, "30y nominal", color=BLUE, ha="right", va="top", fontweight="bold")
 ax.text(moves.index[-1], moves["20y real"].iloc[-1] + 6, "20y real", color=ORANGE, ha="right", va="bottom", fontweight="bold")
 ax.set_ylabel("Change in spot yield since 31 Aug 2022 (bp)")
-ax.set_title("The yield move the scheme has to survive (BoE fitted gilt curves)")
+title(ax, "The yield move the scheme has to survive (BoE fitted gilt curves)")
 datefmt(ax)
 save(fig, "fig1_yield_moves_2022.png")
 
@@ -86,7 +80,7 @@ save(fig, "fig1_yield_moves_2022.png")
 h = sch.design_hedge(zn[0], zr[0], 1.0)
 hn = h.face_nom * np.exp(-zn[0][sch.idx_n] * h.keys_nom) * h.keys_nom * 1e-4
 hr_ = h.face_real * np.exp(-zr[0][sch.idx_r] * h.keys_real) * h.keys_real * 1e-4
-fig, axes = plt.subplots(1, 2, figsize=(9, 3.8), sharey=False)
+fig, axes = plt.subplots(1, 2, figsize=SIZE_WIDE, sharey=False)
 for ax, keys, L, H, ttl in ((axes[0], h.keys_nom, dn, hn, "Fixed (nominal) liabilities"),
                             (axes[1], h.keys_real, dr, hr_, "Inflation-linked liabilities")):
     x = np.arange(len(keys))
@@ -96,7 +90,7 @@ for ax, keys, L, H, ttl in ((axes[0], h.keys_nom, dn, hn, "Fixed (nominal) liabi
     ax.set_title(ttl)
 axes[0].set_ylabel("Key-rate DV01 (GBP thousand per bp)")
 axes[0].legend(loc="upper left")
-fig.suptitle("Hedge is built bucket-by-bucket to match the liabilities' interest-rate exposure", y=1.02, fontsize=11, fontweight="bold")
+headline(fig, "Hedge is built bucket-by-bucket to match the liabilities' interest-rate exposure", y=1.02, fontsize=11, fontweight="bold")
 save(fig, "fig2_key_rate_matching.png")
 
 # ---------------------------------------------------------------- Replay: buffer comparison
@@ -112,7 +106,7 @@ res["replay"] = {str(b): {"survived": bool(survived(r)[0]), "total_calls_gbp_m":
                           "min_hedge_remaining": float(r["s"].min()), "min_funding_ratio": float(r["FR"].min()),
                           "max_funding_ratio": float(r["FR"].max())} for b, r in scen.items()}
 cols = {50: ORANGE, 100: AQUA, 150: BLUE}
-fig, axes = plt.subplots(1, 3, figsize=(13, 3.8))
+fig, axes = plt.subplots(1, 3, figsize=SIZE_WIDE)
 for b, r in scen.items():
     axes[0].plot(dates, r["C"][:, 0] / 1e6, color=cols[b], lw=2)
     axes[1].plot(dates, r["s"][:, 0] * 100, color=cols[b], lw=2)
@@ -125,7 +119,7 @@ axes[2].legend(loc="lower left")
 for ax in axes:
     ax.axvline(pd.Timestamp("2022-09-28"), color=MUTED, lw=1, ls="--")
     datefmt(ax)
-fig.suptitle("Same scheme, same gilt moves: only the cash buffer differs (4x leverage, 5-day asset sale)",
+headline(fig, "Same scheme, same gilt moves: only the cash buffer differs (4x leverage, 5-day asset sale)",
              y=1.03, fontsize=11, fontweight="bold")
 save(fig, "fig3_replay_buffers.png")
 
@@ -139,18 +133,18 @@ for i, lev in enumerate(levs):
 pd.DataFrame(grid, index=[f"{l}x" for l in levs], columns=[f"{d}d" for d in settles]).to_csv(OUT / "min_buffer_grid.csv")
 res["min_buffer_grid_bp"] = {f"lev{l}x": {f"settle{d}d": float(grid[i, j]) for j, d in enumerate(settles)}
                              for i, l in enumerate(levs)}
-fig, ax = plt.subplots(figsize=(6.2, 4.2))
+fig, ax = plt.subplots(figsize=SIZE_ONE)
 ax.grid(False)
-im = ax.imshow(grid, cmap="Blues", vmin=0, vmax=max(grid.max(), 1) * 1.15, aspect="auto")
+im = ax.imshow(grid, cmap=SEQ, vmin=0, vmax=max(grid.max(), 1) * 1.15, aspect="auto")
 ax.set_xticks(range(len(settles)), [f"{d} days" for d in settles])
 ax.set_yticks(range(len(levs)), [f"{l}x" for l in levs])
 for i in range(len(levs)):
     for j in range(len(settles)):
         ax.text(j, i, f"{grid[i, j]:.0f}", ha="center", va="center",
-                color="white" if grid[i, j] > grid.max() * 0.55 else INK, fontweight="bold")
+                color=SURFACE if grid[i, j] > grid.max() * 0.55 else INK, fontweight="bold")
 ax.set_xlabel("Days to turn growth assets into cash")
 ax.set_ylabel("Fund leverage (hedge MV / NAV)")
-ax.set_title("Cash buffer needed to avoid forced gilt sales\nin the Sept-Oct 2022 replay (bp of yield rise)")
+title(ax, "Cash buffer needed to avoid forced gilt sales\nin the Sept-Oct 2022 replay (bp of yield rise)")
 for s in ax.spines.values():
     s.set_visible(False)
 save(fig, "fig4_min_buffer_heatmap.png")
@@ -192,14 +186,14 @@ res["monte_carlo"] = {"n_paths": N, "horizon_days": H_DAYS, "block": BLOCK, "buf
 pd.DataFrame({"buffer_bp": buffers, "P_forced_calm_2016_21": mc["calm"], "P_forced_full_2016_24": mc["full"]}
              ).to_csv(OUT / "mc_buffer_sweep.csv", index=False)
 
-fig, ax = plt.subplots(figsize=(7.5, 4.2))
+fig, ax = plt.subplots(figsize=SIZE_ONE)
 ax.plot(buffers, np.array(mc["calm"]) * 100, color=BLUE, lw=2, marker="o", ms=5)
 ax.plot(buffers, np.array(mc["full"]) * 100, color=ORANGE, lw=2, marker="o", ms=5)
 ax.text(buffers[-1], 0.15, "Calibrated to 2016-21 only", color=BLUE, ha="right", va="bottom", fontweight="bold")
 ax.text(25, np.array(mc["full"])[1] * 100 + 0.08, "  Calibrated to 2016-24\n  (includes 2022)", color=ORANGE, va="bottom", fontweight="bold")
 ax.set_xlabel("Cash buffer (bp of yield rise)")
 ax.set_ylabel("Probability of forced gilt sales within 10 days (%)")
-ax.set_title("Calibrating the buffer on calm history says 'no buffer needed'")
+title(ax, "Calibrating the buffer on calm history says 'no buffer needed'")
 save(fig, "fig5_mc_buffer_sweep.png")
 
 
@@ -240,7 +234,7 @@ for b in buffers:
 res["haircut_stepup"]["mc_p_forced_fixed"] = mc["full"]
 res["haircut_stepup"]["mc_p_forced_stepup"] = mc_step
 
-fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.2))
+fig, axes = plt.subplots(1, 2, figsize=SIZE_WIDE)
 ax = axes[0]
 ax.plot(dates, cum["fixed"], color=BLUE, lw=2)
 ax.plot(dates, cum["step-up"], color=ORANGE, lw=2)
@@ -257,7 +251,7 @@ ax.text(buffers[-1], 0.25, "fixed cushion", color=BLUE, ha="right", fontweight="
 ax.text(buffers[-1], np.array(mc_step)[1] * 100 * 0.6 + 0.9, "cushion steps up", color=ORANGE, ha="right", fontweight="bold")
 ax.set_title("Monte Carlo: P(forced gilt sales within 10 days), %")
 ax.set_xlabel("Cash buffer (bp of yield rise)")
-fig.suptitle("A lender that raises the cushion in stress front-loads the cash demand (4x leverage, 5-day asset sale)",
+headline(fig, "A lender that raises the cushion in stress front-loads the cash demand (4x leverage, 5-day asset sale)",
              y=1.03, fontsize=11, fontweight="bold")
 save(fig, "fig6_haircut_stepup.png")
 print(json.dumps(res["haircut_stepup"], indent=2))

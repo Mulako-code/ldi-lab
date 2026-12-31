@@ -1,6 +1,12 @@
 # ldi-lab: a fixed-income spine and a pension LDI collateral-stress simulator
 
-**Question:** a pension scheme hedges its interest-rate risk with leveraged gilt positions. The hedge works, so the funding ratio stays flat. How much *cash* does it need to keep the hedge alive when yields spike, as they did in September 2022?
+**[Try the live app](https://ldi-lab-d9lng2rdftbtkum3ck9xfn.streamlit.app/)** | Bank of England gilt data, September 2022 replay | 43 tests
+
+## The question
+
+A pension scheme hedges its interest-rate risk with leveraged gilt positions. The hedge works, so the funding ratio stays flat. How much *cash* does it need to keep the hedge alive when yields spike, as they did in September 2022?
+
+## What this project does
 
 I replay the Bank of England's actual gilt curves through a stylised scheme and a repo-funded LDI fund, with a daily collateral-call waterfall.
 
@@ -106,3 +112,4 @@ docs/assumptions.md   what is and is not modelled
 - Nelson & Siegel (1987); Svensson (1994); Vasicek (1977); Tuckman & Serrat, *Fixed Income Securities*
 
 Data: Bank of England, [yield curves](https://www.bankofengland.co.uk/statistics/yield-curves). Not redistributed here.
+
